@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comma Answer — Licensing Admin</title>
+  <link rel="stylesheet" href="/admin/assets/styles.css" />
+</head>
+<body>
+  <!-- Authentication / MFA Shell -->
+  <div id="auth-shell" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="brand-row">
+        <span class="brand-mark">CA</span>
+        <div>
+          <h1>Comma Answer Licensing</h1>
+          <p class="muted">Administrator Console</p>
+        </div>
+      </div>
+
+      <div id="auth-error" class="alert alert-error hidden"></div>
+
+      <!-- Step 1: Login Form -->
+      <form id="login-form" class="stack">
+        <div class="field">
+          <label for="login-email">Administrator Email</label>
+          <input id="login-email" type="email" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <!-- Step 2A: MFA Verification Form -->
+      <form id="mfa-verify-form" class="stack hidden">
+        <p class="info-text">Enter the 6-digit code from your authenticator app or a single-use recovery code.</p>
+        <div class="field">
+          <label for="mfa-verify-code">TOTP or Recovery Code</label>
+          <input id="mfa-verify-code" type="text" autocomplete="one-time-code" required />
+        </div>
+        <div class="row-gap">
+          <button type="submit" class="btn btn-primary">Verify MFA</button>
+          <button type="button" id="btn-cancel-mfa" class="btn btn-secondary">Sign Out</button>
+        </div>
+      </form>
+
+      <!-- Step 2B: First-Time MFA Enrollment -->
+      <div id="mfa-enroll-panel" class="stack hidden">
+        <p class="info-text">MFA enrollment is required before accessing administrator controls.</p>
+        <button type="button" id="btn-start-enroll" class="btn btn-primary btn-full">Generate TOTP Secret</button>
+        <form id="mfa-confirm-form" class="stack hidden">
+          <div class="field">
+            <label>Authenticator Secret (Base32)</label>
+            <code id="enroll-secret" class="mono-box"></code>
+          </div>
+          <div class="field">
+            <label>Provisioning URI</label>
+            <code id="enroll-uri" class="mono-box small"></code>
+          </div>
+          <div class="field">
+            <label for="mfa-confirm-code">Confirm 6-Digit Code</label>
+            <input id="mfa-confirm-code" type="text" inputmode="numeric" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Confirm &amp; Enable MFA</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="brand-mark">CA</span>
+        <div>
+          <div class="brand-title">Comma Answer</div>
+          <div class="brand-sub">Licensing Control</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-item active" data-section="overview">Overview</button>
+        <button class="nav-item" data-section="users">Users</button>
+        <button class="nav-item" data-section="licenses">Licenses</button>
+        <button class="nav-item" data-section="devices">Devices</button>
+        <button class="nav-item" data-section="logs">Security Logs</button>
+        <button class="nav-item" data-section="settings">Admin Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="current-admin-email" class="admin-email"></div>
+        <div class="row-between">
+          <span id="current-admin-role" class="badge"></span>
+          <button id="btn-logout" class="btn btn-ghost btn-sm">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h2 id="page-title">Overview</h2>
+        <div class="topbar-actions">
+          <button id="btn-refresh-view" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+      </header>
+
+      <div id="global-banner" class="alert hidden"></div>
+
+      <!-- Section: Overview -->
+      <section id="section-overview" class="section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Users</div>
+            <div id="kpi-users" class="kpi-value">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Licenses</div>
+            <div id="kpi-active" class="kpi-value text-ok">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Expired Licenses</div>
+            <div id="kpi-expired" class="kpi-value text-warn">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Revoked Licenses</div>
+            <div id="kpi-revoked" class="kpi-value text-danger">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Registered Devices</div>
+            <div id="kpi-devices" class="kpi-value text-accent">—</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Recent Security &amp; Licensing Activity</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Event</th>
+                  <th>Actor</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="overview-events-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Users -->
+      <section id="section-users" class="section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>User Directory</h3>
+            <button id="btn-open-create-user" class="btn btn-primary btn-sm super-only">Create User</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Full Name</th>
+                  <th>Status</th>
+                  <th>Licenses</th>
+                  <th>Created (UTC)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Licenses -->
+      <section id="section-licenses" class="section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>License Management</h3>
+            <div class="row-gap">
+              <select id="license-status-filter" class="select-sm">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+                <option value="revoked">Revoked</option>
+              </select>
+              <button id="btn-open-generate-license" class="btn btn-primary btn-sm super-only">Generate Activation Key</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Masked Key</th>
+                  <th>User</th>
+                  <th>Status</th>
+                  <th>Expires (UTC)</th>
+                  <th>Resets</th>
+                  <th>Bound Device</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="licenses-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Devices -->
+      <section id="section-devices" class="section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Registered Devices</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Device Thumbprint</th>
+                  <th>Key Storage</th>
+                  <th>Status</th>
+                  <th>Registered (UTC)</th>
+                  <th>Last Verified (UTC)</th>
+                  <th>License ID</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="devices-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Security Logs -->
+      <section id="section-logs" class="section hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Security &amp; Audit Events</h3>
+            <div class="row-gap">
+              <select id="logs-event-filter" class="select-sm">
+                <option value="">All Events</option>
+                <option value="license_activated">Successful Activations</option>
+                <option value="activation_denied">Failed Activations</option>
+                <option value="lease_verification_failed">Verification Failures</option>
+                <option value="device_reset">Device Resets</option>
+                <option value="license_revoked">License Revocations</option>
+                <option value="admin_login_failed">Admin Login Failures</option>
+                <option value="rbac_access_denied">RBAC Denials</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Event</th>
+                  <th>Actor</th>
+                  <th>License / Device</th>
+                  <th>IP Digest</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="logs-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Admin Settings -->
+      <section id="section-settings" class="section hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header"><h3>Account &amp; Password</h3></div>
+            <div class="panel-body stack">
+              <div class="kv-list" id="account-meta"></div>
+              <form id="change-password-form" class="stack">
+                <div class="field">
+                  <label for="cp-current">Current Password</label>
+                  <input id="cp-current" type="password" required />
+                </div>
+                <div class="field">
+                  <label for="cp-new">New Password (12+ chars)</label>
+                  <input id="cp-new" type="password" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h3>MFA &amp; Recovery Codes</h3></div>
+            <div class="panel-body stack">
+              <p class="muted">Regenerating recovery codes invalidates all unused previous codes.</p>
+              <form id="regen-codes-form" class="stack">
+                <div class="field">
+                  <label for="regen-password">Confirm Password</label>
+                  <input id="regen-password" type="password" required />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Regenerate Recovery Codes</button>
+              </form>
+              <div id="recovery-codes-box" class="mono-box hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Active Administrator Sessions</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Session ID</th>
+                  <th>MFA</th>
+                  <th>Last Seen (UTC)</th>
+                  <th>Expires (UTC)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sessions-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel super-only" id="admin-management-panel">
+          <div class="panel-header">
+            <h3>Administrator Accounts</h3>
+            <button id="btn-open-create-admin" class="btn btn-primary btn-sm">Add Administrator</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>MFA</th>
+                  <th>Status</th>
+                  <th>Last Login</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admins-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Enforced Backend Security Policy</h3></div>
+          <div class="panel-body">
+            <div id="security-policy-grid" class="policy-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reusable Modal Overlay -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Action</h3>
+        <button type="button" id="btn-modal-close" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div id="modal-error" class="alert alert-error hidden"></div>
+      <div id="modal-body" class="stack"></div>
+    </div>
+  </div>
+
+  <script src="/admin/assets/app.js"></script>
+</body>
+</html>

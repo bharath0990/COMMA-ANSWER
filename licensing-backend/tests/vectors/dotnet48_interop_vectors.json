@@ -1,0 +1,39 @@
+{
+  "note": "Stage 2D public-key interoperability vectors for .NET Framework 4.8 ECDsaCng (contains NO private keys).",
+  "curve": "NIST P-256 (secp256r1)",
+  "signature_format": "IEEE P1363 64-byte (r || s)",
+  "device_pop_vector": {
+    "public_key_spki_der_b64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6KZGMiPrNr+9a/3f6DVkZvYoiR/04w5bV/LStDWLpDHiQMWM8RjJJS8QR08cZJ0X52kAcuTlkyldhVLwfazjKg==",
+    "public_key_cng_ecc_blob_b64": "RUNTMSAAAADopkYyI+s2v71r/d/oNWRm9iiJH/TjDltX8tK0NYukMeJAxYzxGMklLxBHTxxknRfnaQBy5OWTKV2FUvB9rOMq",
+    "device_thumbprint_sha256": "a467dc7368c2d3f1aafa1cb2f056603e6044dae13b78915caeec2489a7d70622",
+    "purpose": "activate",
+    "nonce": "test-nonce-vector-001",
+    "key_id": "ABCD1234",
+    "timestamp_utc": 1796900000,
+    "canonical_message_utf8_b64": "Q0EtUE9QLVYxCmFjdGl2YXRlCnRlc3Qtbm9uY2UtdmVjdG9yLTAwMQpBQkNEMTIzNAphNDY3ZGM3MzY4YzJkM2YxYWFmYTFjYjJmMDU2NjAzZTYwNDRkYWUxM2I3ODkxNWNhZWVjMjQ4OWE3ZDcwNjIyCjE3OTY5MDAwMDA=",
+    "canonical_message_sha256_hex": "8ce51f2da2edda5bae454e09ad8f4063f81fda82ce1958c50fcfd68ade412d05",
+    "signature_p1363_b64": "YxPhwUYMXJ0RDb43gNesUktcpGiorjQv+TSEJ4tWt2K93b3j0jIRkmtKaAeraN6i2IMnmREEzrip2ZFINe/JEQ=="
+  },
+  "es256_lease_vector": {
+    "kid": "ca-lease-v1",
+    "server_public_key_spki_der_b64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoSVh/IIFH7yO22hs2sMKK0zFBRrIsBEo9O7dvFBo/JXgaS+wVVwAOhkSyO/El2w2ZWygAOIW+9bT57NxBmLVzA==",
+    "server_public_key_cng_ecc_blob_b64": "RUNTMSAAAAChJWH8ggUfvI7baGzawworTMUFGsiwESj07t28UGj8leBpL7BVXAA6GRLI78SXbDZlbKAA4hb71tPns3EGYtXM",
+    "jws_compact": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImNhLWxlYXNlLXYxIiwidHlwIjoiY2FfbGVhc2Urand0In0.eyJkZXZpY2VfaWQiOiIyMjIyMjIyMi0yMjIyLTIyMjItMjIyMi0yMjIyMjIyMjIyMjIiLCJleHAiOjE3OTcwNzI4MDAsImlhdCI6MTc5NjkwMDAwMCwiaXNzIjoiY29tbWEtYW5zd2VyLWxpY2Vuc2luZyIsImt0cCI6ImE0NjdkYzczNjhjMmQzZjFhYWZhMWNiMmYwNTY2MDNlNjA0NGRhZTEzYjc4OTE1Y2FlZWMyNDg5YTdkNzA2MjIiLCJsaWNlbnNlX2lkIjoiMTExMTExMTEtMTExMS0xMTExLTExMTEtMTExMTExMTExMTExIiwicGVybWlzc2lvbnMiOlsiYWk6YW5zd2VyIiwiZmlsZTppbnNwZWN0Il0sInByb2R1Y3QiOiJjb21tYS1hbnN3ZXItZGVza3RvcCIsInJldm9jYXRpb25fdmVyc2lvbiI6MX0.ORQW447CkHW2gJffqMltHW5U2jrqdMv3EGx1V-qelqB8FdhCjcrB8QNUAGcqIXBrAXpmC3TKC2W11gog91VxAg",
+    "signing_input_ascii_b64": "ZXlKaGJHY2lPaUpGVXpJMU5pSXNJbXRwWkNJNkltTmhMV3hsWVhObExYWXhJaXdpZEhsd0lqb2lZMkZmYkdWaGMyVXJhbmQwSW4wLmV5SmtaWFpwWTJWZmFXUWlPaUl5TWpJeU1qSXlNaTB5TWpJeUxUSXlNakl0TWpJeU1pMHlNakl5TWpJeU1qSXlNaklpTENKbGVIQWlPakUzT1Rjd056STRNREFzSW1saGRDSTZNVGM1Tmprd01EQXdNQ3dpYVhOeklqb2lZMjl0YldFdFlXNXpkMlZ5TFd4cFkyVnVjMmx1WnlJc0ltdDBjQ0k2SW1FME5qZGtZemN6Tmpoak1tUXpaakZoWVdaaE1XTmlNbVl3TlRZMk1ETmxOakEwTkdSaFpURXpZamM0T1RFMVkyRmxaV015TkRnNVlUZGtOekEyTWpJaUxDSnNhV05sYm5ObFgybGtJam9pTVRFeE1URXhNVEV0TVRFeE1TMHhNVEV4TFRFeE1URXRNVEV4TVRFeE1URXhNVEV4SWl3aWNHVnliV2x6YzJsdmJuTWlPbHNpWVdrNllXNXpkMlZ5SWl3aVptbHNaVHBwYm5Od1pXTjBJbDBzSW5CeWIyUjFZM1FpT2lKamIyMXRZUzFoYm5OM1pYSXRaR1Z6YTNSdmNDSXNJbkpsZG05allYUnBiMjVmZG1WeWMybHZiaUk2TVgw",
+    "signature_p1363_b64": "ORQW447CkHW2gJffqMltHW5U2jrqdMv3EGx1V+qelqB8FdhCjcrB8QNUAGcqIXBrAXpmC3TKC2W11gog91VxAg==",
+    "expected_payload": {
+      "iss": "comma-answer-licensing",
+      "license_id": "11111111-1111-1111-1111-111111111111",
+      "device_id": "22222222-2222-2222-2222-222222222222",
+      "ktp": "a467dc7368c2d3f1aafa1cb2f056603e6044dae13b78915caeec2489a7d70622",
+      "product": "comma-answer-desktop",
+      "iat": 1796900000,
+      "exp": 1797072800,
+      "revocation_version": 1,
+      "permissions": [
+        "ai:answer",
+        "file:inspect"
+      ]
+    }
+  }
+}

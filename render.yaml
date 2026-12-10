@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: comma-answer-licensing
+    runtime: python
+    rootDir: licensing-backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        sync: false
+      - key: LICENSE_PEPPER
+        sync: false
+      - key: ES256_SIGNING_KEY_ID
+        value: ca-lease-v1
+      - key: ES256_PRIVATE_KEY
+        sync: false
+      - key: ES256_PUBLIC_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
